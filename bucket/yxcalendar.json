@@ -7,6 +7,7 @@
     },
     "url": "https://dl.youxiao.cn/api/1.0/download/url?url=https://123.youxiao.cn/1826849647/%E4%BC%98%E6%95%88%E6%97%A5%E5%8E%86/yxcalendar_v2.6.12.15_youxiao.exe#/dl.7z",
     "hash": "d61bf7d0a045510b5a987a74da2f1299b6dd34c6e7c089301d6742421617ef4a",
+    "extract_dir": "$_48_",
     "post_install": "@('$PLUGINSDIR') | ForEach-Object { Remove-Item \"$dir\\$_\" -Recurse -Force -ErrorAction SilentlyContinue }",
     "shortcuts": [
         [

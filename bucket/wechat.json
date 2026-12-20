@@ -1,0 +1,75 @@
+{
+    "version": "4.2.1.57",
+    "description": "微信 Windows 版，腾讯出品的免费即时通讯软件",
+    "homepage": "https://pc.weixin.qq.com/",
+    "license": {
+        "identifier": "Proprietary",
+        "url": "https://weixin.qq.com/cgi-bin/readtemplate?lang=zh_CN&t=weixin_agreement&s=default"
+    },
+    "notes": [
+        "与 Extras 的 `wechat` 为同一 App（同一安装目录与 persist），不要同时从两个 bucket 混用；若同时启用了 extras 与 xbo bucket，请用 `scoop install xbo/wechat` 指定本清单。",
+        "存储位置：`%APPDATA%\\Tencent\\xwechat\\config\\51a1fffea11325a1e4104c6b3de47af7.ini` 与注册表 `HKCU\\Software\\Tencent\\Wexin` 中已有配置在安装/更新时原样保留，仅在缺失时写入 persist 目录；在微信设置里改过的存储位置更新后不会被重置。",
+        "聊天记录默认位于 `persist\\wechat\\xwechat_files`。"
+    ],
+    "architecture": {
+        "64bit": {
+            "url": "https://dldir1v6.qq.com/weixin/Universal/Windows/WeChatWin_4.2.1.exe#/dl.7z",
+            "hash": "ac3d723a8ca002cc042673b77981a3a3a5b902abcad202073a7060248529e158"
+        }
+    },
+    "installer": {
+        "script": [
+            "Expand-7zipArchive \"$dir\\install.7z\" \"$dir\" -Removal",
+            "Remove-Item \"$dir\\`$*\", \"$dir\\Uninst*\" -Force -Recurse",
+            "$config_path = \"$env:APPDATA\\Tencent\\xwechat\\config\"",
+            "$config_file = \"$config_path\\51a1fffea11325a1e4104c6b3de47af7.ini\"",
+            "if (!(Test-Path $config_file) -or [string]::IsNullOrWhiteSpace((Get-Content $config_file -Raw -ErrorAction SilentlyContinue))) {",
+            "    ensure $config_path | Out-Null",
+            "    Set-Content -NoNewline -Path $config_file -Value \"$persist_dir\"",
+            "}",
+            "$reg_path = \"HKCU:Software\\Tencent\\Wexin\"",
+            "if (!(Test-Path $reg_path)) {",
+            "    New-Item -Path $reg_path -Force | Out-Null",
+            "}",
+            "if (!(Get-ItemProperty -Path $reg_path -Name FileSavePath -ErrorAction SilentlyContinue)) {",
+            "    New-ItemProperty -Path $reg_path -Name FileSavePath -Value \"$persist_dir\" -Force | Out-Null",
+            "}",
+            "New-ItemProperty -Path $reg_path -Name InstallPath -Value \"$dir\" -Force | Out-Null"
+        ]
+    },
+    "uninstaller": {
+        "script": [
+            "$config_file = \"$env:APPDATA\\Tencent\\xwechat\\config\\51a1fffea11325a1e4104c6b3de47af7.ini\"",
+            "if ((Test-Path $config_file) -and ([string](Get-Content $config_file -Raw -ErrorAction SilentlyContinue)).Trim() -eq $persist_dir) {",
+            "    Remove-Item -Path $config_file -Force",
+            "}",
+            "$reg_path = \"HKCU:Software\\Tencent\\Wexin\"",
+            "if (Test-Path $reg_path) {",
+            "    $reg = Get-ItemProperty -Path $reg_path -ErrorAction SilentlyContinue",
+            "    if ($reg.FileSavePath -eq $persist_dir) {",
+            "        Remove-ItemProperty -Path $reg_path -Name FileSavePath -Force",
+            "    }",
+            "    if ($reg.InstallPath -like \"$(Split-Path $dir -Parent)\\*\") {",
+            "        Remove-ItemProperty -Path $reg_path -Name InstallPath -Force",
+            "    }",
+            "}"
+        ]
+    },
+    "shortcuts": [
+        [
+            "Weixin.exe",
+            "WeChat"
+        ]
+    ],
+    "persist": "xwechat_files",
+    "checkver": {
+        "github": "https://github.com/cscnk52/wechat-windows-versions"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://dldir1v6.qq.com/weixin/Universal/Windows/WeChatWin_$matchHead.exe#/dl.7z"
+            }
+        }
+    }
+}
